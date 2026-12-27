@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Huy Panha CV — Flutter developer, payment SDK author, and POS builder. Print or export as PDF.">
+    <meta name="author" content="Huy Panha">
+    <title>Huy Panha — CV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #122033;
+            --muted: #4d5d73;
+            --line: #d7e0ea;
+            --paper: #ffffff;
+            --bg: #e8eef4;
+            --accent: #0a7f78;
+            --accent-soft: #e6f6f4;
+            --chip: #f3f7fa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Outfit", system-ui, sans-serif;
+            color: var(--ink);
+            background: var(--bg);
+            line-height: 1.5;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            background: rgba(255, 255, 255, 0.94);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(12px);
+        }
+
+        .toolbar-left,
+        .toolbar-right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--ink);
+            border-radius: 999px;
+            padding: 8px 14px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        .hint {
+            width: min(860px, calc(100% - 28px));
+            margin: 14px auto 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .sheet {
+            width: min(860px, calc(100% - 28px));
+            margin: 16px auto 28px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            box-shadow: 0 18px 40px rgba(18, 32, 51, 0.08);
+            padding: 34px 38px 40px;
+        }
+
+        .cover-letter h1,
+        .cv-header h1 {
+            font-family: "Syne", "Outfit", sans-serif;
+            letter-spacing: -0.03em;
+        }
+
+        .cover-letter h1 { font-size: 1.7rem; margin-bottom: 6px; }
+        .cover-meta { color: var(--muted); margin-bottom: 22px; }
+        .cover-letter p { margin-bottom: 14px; }
+        .signoff { margin-top: 22px; }
+
+        .cv-header {
+            display: grid;
+            grid-template-columns: 92px 1fr;
+            gap: 18px;
+            align-items: center;
+            padding-bottom: 18px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .cv-header img {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center 18%;
+            border: 2px solid var(--accent);
+        }
+
+        .cv-header h1 { font-size: 2rem; line-height: 1.1; }
+        .role-title {
+            color: var(--accent);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.86rem;
+            margin: 4px 0 8px;
+        }
+
+        .contact-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .contact-row a { color: var(--ink); }
+
+        h2 {
+            font-size: 0.82rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin: 22px 0 10px;
+        }
+
+        .summary { color: var(--ink); }
+
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip {
+            background: var(--chip);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.84rem;
+        }
+
+        .entry { margin-bottom: 14px; }
+        .entry-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: baseline;
+        }
+
+        .entry h3 { font-size: 1.02rem; }
+        .entry .org { color: var(--muted); font-weight: 500; }
+        .entry time { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+        .entry p, .entry li { color: #243246; }
+        .entry ul { padding-left: 18px; margin-top: 6px; }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .project {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 13px;
+            background: #fbfdfe;
+        }
+
+        .project h3 { font-size: 0.98rem; margin-bottom: 4px; }
+        .project p { font-size: 0.9rem; color: #243246; }
+        .project .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .github-status {
+            color: var(--muted);
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+        }
+
+        .repo-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .repo {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 8px;
+        }
+
+        .repo strong { display: block; }
+        .repo span, .repo time { color: var(--muted); font-size: 0.86rem; }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .edu-item { margin-bottom: 10px; }
+        .edu-item strong { display: block; }
+
+        body.hide-cover .cover-sheet { display: none; }
+
+        @media (max-width: 720px) {
+            .sheet { padding: 22px 18px 28px; }
+            .cv-header, .project-grid, .two-col, .repo { grid-template-columns: 1fr; }
+            .entry-top { flex-direction: column; gap: 2px; }
+        }
+
+        @page {
+            size: A4;
+            margin: 12mm 12mm 14mm;
+        }
+
+        @media print {
+            body { background: #fff; font-size: 10.4pt; line-height: 1.38; }
+            .toolbar, .hint, .screen-only { display: none !important; }
+            .sheet {
+                width: auto;
+                margin: 0;
+                border: 0;
+                box-shadow: none;
+                padding: 0;
+            }
+            .cover-sheet { break-after: page; page-break-after: always; }
+            .cv-sheet { break-before: auto; }
+            .cv-header { padding-bottom: 10px; gap: 12px; grid-template-columns: 72px 1fr; }
+            .cv-header img { width: 72px; height: 72px; }
+            .cv-header h1 { font-size: 1.7rem; }
+            h2 { margin: 12px 0 6px; }
+            .entry { margin-bottom: 8px; }
+            .entry ul { margin-top: 3px; }
+            .project-grid { gap: 8px; }
+            .project { padding: 8px 10px; background: #fff; }
+            .project p { font-size: 0.82rem; }
+            .print-hide { display: none !important; }
+            .two-col { break-inside: avoid; page-break-inside: avoid; }
+            .entry, .project, .repo, .edu-item { break-inside: avoid; page-break-inside: avoid; }
+            a { color: inherit; text-decoration: none; }
+        }
+    </style>
+</head>
+<body class="hide-cover">
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <a class="btn" href="index.html">Back to portfolio</a>
+            <label class="toggle">
+                <input type="checkbox" id="include-cover">
+                Include cover letter
+            </label>
+        </div>
+        <div class="toolbar-right">
+            <button class="btn" type="button" id="print-cv">Print</button>
+            <button class="btn btn-primary" type="button" id="export-pdf">Export PDF</button>
+        </div>
+    </div>
+
+    <p class="hint">Use Export PDF, then choose <strong>Save as PDF</strong> in the print dialog. The file is ready to print or attach to a job application.</p>
+
+    <article class="sheet cover-sheet cover-letter" id="cover-letter">
+        <h1>Cover letter</h1>
+        <p class="cover-meta">Huy Panha · Flutter Developer · Phnom Penh, Cambodia</p>
+        <p>Dear Sir/Madam,</p>
+        <p>I am writing to express my interest in the Flutter Developer position. Please find my updated CV attached for your consideration.</p>
+        <p>I am a dedicated software developer with 5+ years of experience building high-quality, cross-platform mobile and desktop applications using Flutter. I specialize in REST API integration, offline data synchronization, real-time data processing, payment systems, AI features, and automated workflows. I graduated from SETEC Institute, majoring in Management Information Systems (MIS), and have continued to grow through professional roles, published packages, and independent products.</p>
+        <p>My recent public work includes <strong>mx_merchant</strong>, a Flutter/Dart client for MX Merchant payments, and <strong>aba_payway</strong>, a Flutter plugin for ABA PayWay merchant onboarding in Cambodia. I also build client apps with my own team, Angkor System, including a cross-platform POS system. PISES is my own social media platform, developed since I started as a developer and published to the Google Play Store, App Store, and Huawei AppGallery.</p>
+        <p>Professionally, I have worked at <strong>Tonaire Digital Co., Ltd</strong> as a full-stack developer on large-scale cross-platform systems for Android, iOS, Windows, and macOS. My work includes KHQR payment integration, wallet management, real-time tracking, AI image search, RFID inventory, and CI/CD automation with Docker and Git platforms such as GitHub, Gitea, and GitLab.</p>
+        <p>I have also delivered freelance projects on <strong>Upwork</strong>, including a flashcard learning app with offline storage, BLoC architecture, and platform deployment. Clients have highlighted clear communication, reliable delivery, and clean, maintainable code.</p>
+        <p>I would appreciate the opportunity to discuss how my experience can contribute to your team. Thank you for considering my application. I look forward to speaking with you.</p>
+        <p class="signoff">Sincerely,<br>Huy Panha</p>
+    </article>
+
+    <article class="sheet cv-sheet" id="cv">
+        <header class="cv-header">
+            <img id="cv-avatar" src="assets/profile.jpg" alt="Huy Panha">
+            <div>
+                <h1>Huy Panha</h1>
+                <div class="role-title">Flutter Developer</div>
+                <div class="contact-row">
+                    <span>093 68 13 13</span>
+                    <a href="mailto:huypanha558@gmail.com">huypanha558@gmail.com</a>
+                    <a href="https://t.me/huypanha">t.me/huypanha</a>
+                    <a href="https://github.com/huypanha">github.com/huypanha</a>
+                    <a href="https://www.linkedin.com/in/huy-panha-2b13b3292">LinkedIn</a>
+                    <a href="https://huypanha.github.io/portfolio-v2/">Portfolio</a>
+                    <span>Phnom Penh, Cambodia</span>
+                </div>
+            </div>
+        </header>
+
+        <h2>Profile</h2>
+        <p class="summary">Flutter developer with 5+ years of experience shipping cross-platform apps, POS systems, and published payment packages. Author of mx_merchant and aba_payway. I build client apps with my own team, Angkor System, and work with Tonaire Digital from Phnom Penh. Skilled in REST APIs, KHQR and merchant payments, offline sync, real-time flows, AI features, and CI/CD for iOS, Android, Windows, macOS, and web.</p>
+
+        <h2>Skills</h2>
+        <div class="skills">
+            <span class="chip">Flutter</span>
+            <span class="chip">Dart</span>
+            <span class="chip">Riverpod</span>
+            <span class="chip">BLoC</span>
+            <span class="chip">MX Merchant</span>
+            <span class="chip">ABA PayWay</span>
+            <span class="chip">KHQR</span>
+            <span class="chip">Node.js</span>
+            <span class="chip">Express.js</span>
+            <span class="chip">FastAPI</span>
+            <span class="chip">Python</span>
+            <span class="chip">Firebase</span>
+            <span class="chip">MongoDB</span>
+            <span class="chip">SQL Server</span>
+            <span class="chip">MySQL</span>
+            <span class="chip">PostgreSQL</span>
+            <span class="chip">Hive</span>
+            <span class="chip">Docker</span>
+            <span class="chip">CI/CD</span>
+            <span class="chip">GitHub Actions</span>
+            <span class="chip">Bluetooth printing</span>
+            <span class="chip">RFID</span>
+        </div>
+
+        <h2>Experience</h2>
+        <section class="entry">
+            <div class="entry-top">
+                <h3>Independent package author</h3>
+                <time>2026 — Present</time>
+            </div>
+            <div class="org">Flutter / Dart SDKs</div>
+            <ul>
+                <li>Published and maintained mx_merchant 0.1.1, a Dart client for MX Merchant card, ACH, and check payments, customers, vaulted cards, terminals, receipts, and batch management.</li>
+                <li>Published aba_payway for ABA PayWay partner onboarding in Cambodia, including merchant self-activation, RSA/OpenSSL payload security, USD/KHR, sandbox, and production.</li>
+            </ul>
+        </section>
+        <section class="entry">
+            <div class="entry-top">
+                <h3>Upwork</h3>
+                <time>2025 — Mar 2026</time>
+            </div>
+            <div class="org">Flutter Freelancer</div>
+            <ul>
+                <li>Delivered a cross-platform flashcard app with offline storage, BLoC architecture, and Hive for iOS and Android. Last project commit: 9 March 2026.</li>
+                <li>Managed the full cycle from requirements to deployment, documentation, and GitHub-based delivery. Clients noted clear communication and reliable work.</li>
+            </ul>
+        </section>
+        <section class="entry">
+            <div class="entry-top">
+                <h3>Tonaire Digital Co., Ltd</h3>
+                <time>2023 — Present</time>
+            </div>
+            <div class="org">Full-Stack Developer</div>
+            <ul>
+                <li>Built Flutter and Express.js products for iOS, Android, Windows, and macOS.</li>
+                <li>Delivered KHQR checkout, wallet management, live maps, AI image search, RFID inventory, notifications, role and device management, and reward flows.</li>
+                <li>Set up CI/CD, Docker/Portainer deployments, and store releases for Google Play, the App Store, Huawei AppGallery, and Microsoft Store.</li>
+            </ul>
+        </section>
+        <section class="entry">
+            <div class="entry-top">
+                <h3>Angkor System</h3>
+                <time>2021 — Present</time>
+            </div>
+            <div class="org">Co-founder · Flutter Developer</div>
+            <ul>
+                <li>Own small team and company, built with a friend, shipping apps for our own clients.</li>
+                <li>Built a cross-platform POS system with inventory, sales tracking, receipt printing, and offline sync for Android, iOS, macOS, Windows, and web.</li>
+            </ul>
+        </section>
+        <section class="entry">
+            <div class="entry-top">
+                <h3>PISES</h3>
+                <time>2021 — 2023</time>
+            </div>
+            <div class="org">Founder · Flutter Developer</div>
+            <ul>
+                <li>Own social media platform, developed since I started as a developer.</li>
+                <li>Shipped posts, real-time chat, voice and video calls, QR flows, and Firebase Dynamic Links, then published to Google Play, the App Store, and Huawei AppGallery.</li>
+            </ul>
+        </section>
+
+        <h2>Latest projects</h2>
+        <div class="project-grid">
+            <article class="project">
+                <h3>mx_merchant</h3>
+                <p>Flutter/Dart client for MX Merchant REST APIs: card, ACH, and check payments, customers, vaulted cards, terminals, receipts, and batches.</p>
+                <div class="meta"><span>pub.dev · 0.1.1</span><a href="https://pub.dev/packages/mx_merchant">pub.dev</a><a href="https://github.com/huypanha/mx_merchant">GitHub</a></div>
+            </article>
+            <article class="project">
+                <h3>aba_payway</h3>
+                <p>Flutter plugin for ABA PayWay partner onboarding in Cambodia, with merchant self-activation, RSA/OpenSSL security, USD/KHR, sandbox, and production.</p>
+                <div class="meta"><span>pub.dev · beta.2</span><a href="https://pub.dev/packages/aba_payway">pub.dev</a><a href="https://github.com/huypanha/aba_payway">GitHub</a></div>
+            </article>
+            <article class="project">
+                <h3>KHQR Payment Integration</h3>
+                <p>KHQR checkout with ABA Bank, wallet management, transaction history, and real-time payment processing for production Flutter apps.</p>
+                <div class="meta"><span>Tonaire Digital</span><span>Flutter · Express.js</span></div>
+            </article>
+            <article class="project">
+                <h3>Cross-Platform POS System</h3>
+                <p>Client POS built with Angkor System. Inventory, sales tracking, receipt printing, and offline synchronization across desktop and mobile.</p>
+                <div class="meta"><span>Angkor System</span><span>Flutter · MongoDB</span></div>
+            </article>
+            <article class="project">
+                <h3>PISES</h3>
+                <p>Own social media platform with real-time chat, voice and video calls, QR codes, and dynamic links. Published on multiple app stores.</p>
+                <div class="meta"><span>Own platform</span><span>Flutter · Firebase</span></div>
+            </article>
+            <article class="project">
+                <h3>Cross-Platform Flashcard App</h3>
+                <p>Offline flashcards with randomized content, local storage, and BLoC state management for iOS and Android. Finished in March 2026.</p>
+                <div class="meta"><span>Upwork</span><span>Flutter · Hive</span><span>Mar 2026</span></div>
+            </article>
+            <article class="project">
+                <h3>AI Image Search System</h3>
+                <p>Image similarity search with real-time processing, caching, and a Flutter client backed by Python and Express.js.</p>
+                <div class="meta"><span>Tonaire Digital</span><span>Flutter · Python</span></div>
+            </article>
+            <article class="project">
+                <h3>RFID Inventory System</h3>
+                <p>RFID scanning, real-time tracking, automated workflows, and analytics for inventory operations.</p>
+                <div class="meta"><span>Tonaire Digital</span><span>Flutter · Java</span></div>
+            </article>
+            <article class="project">
+                <h3>Student Attendance</h3>
+                <p>Flutter attendance app with student, course, schedule, and scan flows, paired with a FastAPI backend.</p>
+                <div class="meta"><a href="https://github.com/huypanha/student_attendance">App</a><a href="https://github.com/huypanha/student_attendance_api">API</a></div>
+            </article>
+            <article class="project">
+                <h3>blue_print_pos &amp; mobile QA</h3>
+                <p>Maintained Bluetooth receipt printing for POS apps, and ran AI agents that exercise mobile apps on simulators and emulators.</p>
+                <div class="meta"><a href="https://github.com/huypanha/blue_print_pos">blue_print_pos</a><a href="https://github.com/huypanha/mobile-agent-testers">mobile-agent-testers</a></div>
+            </article>
+        </div>
+
+        <h2 class="print-hide">Recently updated on GitHub</h2>
+        <p class="github-status print-hide" id="github-status">Loading the latest public repositories…</p>
+        <div class="repo-list print-hide" id="repo-list">
+            <div class="repo"><div><strong>mx_merchant</strong><span>Flutter/Dart client for MX Merchant REST APIs.</span></div><time>Dec 2026</time></div>
+            <div class="repo"><div><strong>aba_payway</strong><span>ABA PayWay merchant onboarding plugin for Cambodia.</span></div><time>Jun 2026</time></div>
+            <div class="repo"><div><strong>student_attendance</strong><span>Flutter attendance app with scan flows.</span></div><time>Dec 2024</time></div>
+            <div class="repo"><div><strong>blue_print_pos</strong><span>Bluetooth receipt printing helper for Android and iOS.</span></div><time>Aug 2025</time></div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <h2>Education</h2>
+                <div class="edu-item"><strong>Bachelor Degree (MIS)</strong>SETEC Institute · 2020 — 2024</div>
+                <div class="edu-item"><strong>Flutter Course</strong>ONE SALA · 2021</div>
+                <div class="edu-item"><strong>Short Courses</strong>Udemy · 2025 — Present</div>
+            </div>
+            <div>
+                <h2>Languages</h2>
+                <div class="edu-item"><strong>Khmer</strong>Native</div>
+                <div class="edu-item"><strong>English</strong>Communicative</div>
+            </div>
+        </div>
+    </article>
+
+    <script>
+        const GITHUB_USER = "huypanha";
+        const includeCover = document.getElementById("include-cover");
+        const repoList = document.getElementById("repo-list");
+        const githubStatus = document.getElementById("github-status");
+
+        const fallbackRepos = [
+            { name: "mx_merchant", description: "Flutter/Dart client for MX Merchant REST APIs, including checkout, payments, customers, and vaulted accounts.", html_url: "https://github.com/huypanha/mx_merchant", pushed_at: "2026-12-17T09:52:25Z", fork: false },
+            { name: "mobile-agent-testers", description: "AI testers that exercise mobile apps on simulators and emulators.", html_url: "https://github.com/huypanha/mobile-agent-testers", pushed_at: "2026-12-04T08:14:52Z", fork: true },
+            { name: "aba_payway", description: "Flutter plugin for ABA PayWay merchant onboarding in Cambodia.", html_url: "https://github.com/huypanha/aba_payway", pushed_at: "2026-06-02T01:49:51Z", fork: false },
+            { name: "blue_print_pos", description: "Helper to use bluetooth print in Android and iOS.", html_url: "https://github.com/huypanha/blue_print_pos", pushed_at: "2025-08-27T03:26:22Z", fork: true },
+            { name: "student_attendance", description: "Attendance app with student, course, schedule, and scan flows.", html_url: "https://github.com/huypanha/student_attendance", pushed_at: "2024-12-08T15:58:13Z", fork: false },
+            { name: "student_attendance_api", description: "FastAPI backend for the attendance app.", html_url: "https://github.com/huypanha/student_attendance_api", pushed_at: "2024-12-08T15:55:02Z", fork: false }
+        ];
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[char]));
+        }
+
+        function formatMonth(iso) {
+            return new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+        }
+
+        const repoNotes = {
+            mx_merchant: "Flutter/Dart client for MX Merchant REST APIs, including checkout, payments, customers, and vaulted accounts.",
+            aba_payway: "Flutter plugin for ABA PayWay merchant onboarding in Cambodia.",
+            "mobile-agent-testers": "AI testers that exercise mobile apps on simulators and emulators.",
+            blue_print_pos: "Bluetooth receipt printing helper for Android and iOS.",
+            flutter_thermal_printer: "Thermal printer support maintained for POS apps.",
+            bluetooth_print_plus: "Bluetooth thermal printer plugin for Android and iOS.",
+            student_attendance: "Attendance app with student, course, schedule, and scan flows.",
+            student_attendance_api: "FastAPI backend for the attendance app."
+        };
+
+        function renderRepos(repos) {
+            const preferred = ["mx_merchant", "aba_payway", "mobile-agent-testers", "blue_print_pos", "flutter_thermal_printer", "bluetooth_print_plus", "student_attendance", "student_attendance_api"];
+            const selected = preferred
+                .map((name) => repos.find((repo) => repo.name === name))
+                .filter(Boolean)
+                .sort((a, b) => new Date(b.pushed_at || b.updated_at) - new Date(a.pushed_at || a.updated_at))
+                .slice(0, 6);
+
+            repoList.innerHTML = selected.map((repo) => `
+                <div class="repo">
+                    <div>
+                        <strong><a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repo.name)}</a></strong>
+                        <span>${escapeHtml(repo.description || repoNotes[repo.name] || "Public repository on GitHub.")}</span>
+                    </div>
+                    <time>${escapeHtml(formatMonth(repo.pushed_at || repo.updated_at))}</time>
+                </div>
+            `).join("");
+        }
+
+        function syncCoverLetter() {
+            document.body.classList.toggle("hide-cover", !includeCover.checked);
+        }
+
+        function exportPdf() {
+            const previous = document.title;
+            document.title = includeCover.checked ? "Huy Panha — Cover Letter and CV" : "Huy Panha — CV";
+            window.print();
+            document.title = previous;
+        }
+
+        includeCover.addEventListener("change", syncCoverLetter);
+        document.getElementById("print-cv").addEventListener("click", exportPdf);
+        document.getElementById("export-pdf").addEventListener("click", exportPdf);
+        const coverParam = new URLSearchParams(location.search).get("cover");
+        if (coverParam === "1") includeCover.checked = true;
+        if (coverParam === "0") includeCover.checked = false;
+        syncCoverLetter();
+        renderRepos(fallbackRepos);
+
+        fetch("https://api.github.com/users/" + GITHUB_USER + "/repos?sort=updated&per_page=100")
+        .then(async (repoRes) => {
+            if (!repoRes.ok) throw new Error("GitHub API unavailable");
+            const repos = await repoRes.json();
+            renderRepos(repos);
+            githubStatus.textContent = "Updated from github.com/huypanha with the latest public project repositories.";
+        }).catch(() => {
+            githubStatus.textContent = "Showing the latest saved GitHub projects. Live sync will retry on the next visit.";
+        });
+    </script>
+</body>
+</html>

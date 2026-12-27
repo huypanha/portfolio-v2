@@ -1035,6 +1035,7 @@
                     <li><a href="#work" class="nav-link">Work</a></li>
                     <li><a href="#activity" class="nav-link">Activity</a></li>
                     <li><a href="#github" class="nav-link">GitHub</a></li>
+                    <li><a href="cv.html" class="nav-link">CV</a></li>
                     <li><a href="#contact" class="nav-link">Contact</a></li>
                 </ul>
                 <a href="#contact" class="nav-cta magnetic">Hire me</a>
@@ -1107,7 +1108,7 @@
                         </p>
                         <p>
                             At Tonaire Digital I have delivered KHQR checkout, wallet flows, RFID inventory, AI image search,
-                            Bluetooth receipt printing, and CI/CD for iOS, Android, Windows, and macOS. I also freelance on Upwork and keep
+                            Bluetooth receipt printing, and CI/CD for iOS, Android, Windows, and macOS. I also delivered freelance work on Upwork and keep
                             POS plugins current for production apps.
                         </p>
                         <p>
@@ -1196,11 +1197,11 @@
                         </div>
                     </article>
                     <article class="glass job reveal">
-                        <div class="job-date">2025 — Present</div>
+                        <div class="job-date">2025 — Mar 2026</div>
                         <div>
                             <h3>Upwork</h3>
                             <div class="role">Flutter Freelancer</div>
-                            <p>Delivered a cross-platform flashcard app with offline storage, BLoC architecture, and Hive. Clients highlighted clear communication and reliable delivery.</p>
+                            <p>Delivered a cross-platform flashcard app with offline storage, BLoC architecture, and Hive. The last project commit was on 9 March 2026. Clients highlighted clear communication and reliable delivery.</p>
                         </div>
                     </article>
                     <article class="glass job reveal">
@@ -1327,9 +1328,9 @@
                         </div>
                         <div class="project-body">
                             <h3>Cross-Platform Flashcard App</h3>
-                            <p>Offline flashcards with randomized content, local storage, and BLoC state management for iOS and Android.</p>
+                            <p>Offline flashcards with randomized content, local storage, and BLoC state management for iOS and Android. Finished in March 2026.</p>
                             <div class="chips">
-                                <span class="chip">Flutter</span><span class="chip">BLoC</span><span class="chip">Hive</span><span class="chip">Offline</span>
+                                <span class="chip">Flutter</span><span class="chip">BLoC</span><span class="chip">Hive</span><span class="chip">Mar 2026</span>
                             </div>
                         </div>
                     </article>
@@ -1524,9 +1525,9 @@
                             <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
                             <div><small>Location</small>Phnom Penh, Cambodia</div>
                         </div>
-                        <a class="glass contact-item reveal" href="files/cover-letter-cv.pdf" download>
-                            <div class="contact-icon"><i class="fa-solid fa-file-arrow-down"></i></div>
-                            <div><small>Resume</small>Download CV</div>
+                        <a class="glass contact-item reveal" href="cv.html">
+                            <div class="contact-icon"><i class="fa-solid fa-file-lines"></i></div>
+                            <div><small>Resume</small>View CV</div>
                         </a>
                     </div>
                     <form class="glass contact-form reveal" id="contact-form" action="https://formspree.io/f/mrblopdb" method="POST">
@@ -1904,6 +1905,9 @@
         const navbar = document.getElementById("navbar");
         const navMenu = document.getElementById("nav-menu");
         document.getElementById("mobile-menu-toggle").addEventListener("click", () => navMenu.classList.toggle("open"));
+        navMenu.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => navMenu.classList.remove("open"));
+        });
 
         document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
             anchor.addEventListener("click", (event) => {
