@@ -1,0 +1,39 @@
+name: Refresh contribution snapshot
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/refresh-contributions.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update daily contribution snapshot
+        env:
+          PRIVATE_HEATMAP_URL: ${{ secrets.PRIVATE_HEATMAP_URL }}
+        run: |
+          if [ -z "$PRIVATE_HEATMAP_URL" ]; then
+            echo "PRIVATE_HEATMAP_URL secret is not set."
+            exit 1
+          fi
+          mkdir -p data
+          curl -fsSL -A "portfolio-v2-heatmap" -H "accept: application/json" \
+            "$PRIVATE_HEATMAP_URL" \
+            -o /tmp/heatmap.json
+          python3 scripts/update-contributions.py
+      - name: Commit snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/contributions.json
+          git diff --cached --quiet || git commit -m "Refresh contribution snapshot"
+          git push

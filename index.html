@@ -739,7 +739,11 @@
             gap: 18px;
         }
 
-        .github-panel, .feed-panel { padding: 24px; }
+        .activity-layout > * { min-width: 0; }
+
+        .github-panel, .feed-panel, .contrib-panel { padding: 24px; }
+
+        .contrib-panel { margin-bottom: 18px; }
 
         .github-user {
             display: flex;
@@ -776,11 +780,147 @@
         .gh-stats span { color: var(--faint); font-size: 0.78rem; }
 
         .contrib-chart {
+            position: relative;
             width: 100%;
             border-radius: 12px;
             background: #0d1117;
-            padding: 8px;
+            padding: 12px;
         }
+
+        .contrib-head {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+
+        .contrib-total {
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .contrib-scroll { overflow-x: auto; padding-bottom: 4px; max-width: 100%; }
+
+        .contrib-months {
+            display: grid;
+            gap: 3px;
+            margin: 0 0 6px 28px;
+            min-width: 712px;
+            min-height: 14px;
+            color: var(--faint);
+            font-size: 0.68rem;
+            font-family: var(--mono);
+        }
+
+        .contrib-months span { white-space: nowrap; }
+
+        .contrib-body {
+            display: grid;
+            grid-template-columns: 22px minmax(0, 1fr);
+            gap: 6px;
+            align-items: stretch;
+            min-width: 740px;
+        }
+
+        .contrib-days {
+            display: grid;
+            grid-template-rows: repeat(7, minmax(0, 1fr));
+            gap: 3px;
+            color: var(--faint);
+            font-size: 0.62rem;
+            font-family: var(--mono);
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            background: #0d1117;
+        }
+
+        .contrib-grid {
+            display: grid;
+            grid-template-rows: repeat(7, auto);
+            grid-auto-flow: column;
+            gap: 3px;
+            width: 100%;
+        }
+
+        .contrib-cell {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            padding: 0;
+            border: 0;
+            border-radius: 2px;
+            background: rgba(148, 163, 184, 0.12);
+            appearance: none;
+        }
+
+        .contrib-cell[data-level="1"] { background: #0b4f52; }
+        .contrib-cell[data-level="2"] { background: #0a9396; }
+        .contrib-cell[data-level="3"] { background: #1ad4c6; }
+        .contrib-cell[data-level="4"] { background: #2ee6d6; }
+        .contrib-cell.is-empty { visibility: hidden; }
+
+        .contrib-cell:hover,
+        .contrib-cell:focus-visible {
+            outline: 1px solid rgba(232, 238, 247, 0.7);
+            outline-offset: 1px;
+        }
+
+        .contrib-foot {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .contrib-legend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--faint);
+            font-size: 0.72rem;
+        }
+
+        .contrib-legend i {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            background: rgba(148, 163, 184, 0.12);
+            flex: 0 0 auto;
+        }
+
+        .contrib-legend i[data-level="1"] { background: #0b4f52; }
+        .contrib-legend i[data-level="2"] { background: #0a9396; }
+        .contrib-legend i[data-level="3"] { background: #1ad4c6; }
+        .contrib-legend i[data-level="4"] { background: #2ee6d6; }
+
+        .contrib-scroll-hint {
+            display: none;
+            margin-top: 8px;
+            color: var(--faint);
+            font-size: 0.75rem;
+        }
+
+        .contrib-tooltip {
+            position: absolute;
+            z-index: 3;
+            pointer-events: none;
+            max-width: 240px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(8, 12, 22, 0.96);
+            border: 1px solid var(--line);
+            color: var(--text);
+            font-size: 0.75rem;
+            line-height: 1.4;
+            box-shadow: var(--shadow);
+        }
+
+        .contrib-tooltip strong { display: block; margin-bottom: 2px; }
+        .contrib-tooltip span { color: var(--muted); }
 
         .feed-status {
             color: var(--faint);
@@ -1133,10 +1273,12 @@
                 </div>
                 <div class="skills-grid">
                     <article class="glass skill-card reveal">
-                        <h3><i class="fa-solid fa-mobile-screen"></i> Mobile & UI</h3>
+                        <h3><i class="fa-solid fa-laptop-code"></i> Cross-platform & UI</h3>
                         <div class="chips">
                             <span class="chip">Flutter</span><span class="chip">Dart</span><span class="chip">Riverpod</span>
                             <span class="chip">BLoC</span><span class="chip">Provider</span><span class="chip">Kotlin</span><span class="chip">Swift</span>
+                            <span class="chip">Android</span><span class="chip">iOS</span><span class="chip">Windows</span>
+                            <span class="chip">macOS</span><span class="chip">Web</span>
                         </div>
                     </article>
                     <article class="glass skill-card reveal">
@@ -1422,6 +1564,35 @@
                     </div>
                     <p class="section-lead">This feed reads public activity from github.com/huypanha so the portfolio stays current after each push, release, or fork.</p>
                 </div>
+                <div class="glass contrib-panel reveal">
+                    <div class="contrib-chart" id="contrib-chart">
+                        <div class="contrib-head">
+                            <p class="contrib-total" id="contrib-total">Loading contributions…</p>
+                        </div>
+                        <div class="contrib-scroll">
+                            <div class="contrib-months" id="contrib-months" aria-hidden="true"></div>
+                            <div class="contrib-body">
+                                <div class="contrib-days" aria-hidden="true">
+                                    <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+                                </div>
+                                <div class="contrib-grid" id="contrib-grid" role="img" aria-label="Contribution heatmap"></div>
+                            </div>
+                        </div>
+                        <div class="contrib-foot">
+                            <div class="contrib-legend" aria-hidden="true">
+                                <span>Less</span>
+                                <i data-level="0"></i>
+                                <i data-level="1"></i>
+                                <i data-level="2"></i>
+                                <i data-level="3"></i>
+                                <i data-level="4"></i>
+                                <span>More</span>
+                            </div>
+                            <p class="contrib-scroll-hint" id="contrib-scroll-hint">Swipe sideways to see the full year.</p>
+                        </div>
+                        <div class="contrib-tooltip" id="contrib-tooltip" hidden></div>
+                    </div>
+                </div>
                 <div class="activity-layout">
                     <aside class="glass github-panel reveal">
                         <div class="github-user">
@@ -1436,7 +1607,6 @@
                             <div><b id="gh-followers">35</b><span>Followers</span></div>
                             <div><b id="gh-following">28</b><span>Following</span></div>
                         </div>
-                        <img class="contrib-chart" src="https://ghchart.rshah.org/0a9396/huypanha" alt="GitHub contribution chart for huypanha">
                         <div class="project-links" style="margin-top:16px;">
                             <a href="https://github.com/huypanha" target="_blank" rel="noopener noreferrer">Open GitHub profile</a>
                         </div>
@@ -1501,13 +1671,13 @@
                 </div>
                 <div class="contact-grid">
                     <div class="contact-list">
-                        <a class="glass contact-item reveal" href="tel:+85593681313">
-                            <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
-                            <div><small>Phone</small>093 68 13 13</div>
-                        </a>
                         <a class="glass contact-item reveal" href="https://t.me/huypanha" target="_blank" rel="noopener noreferrer">
                             <div class="contact-icon"><i class="fa-brands fa-telegram"></i></div>
                             <div><small>Telegram</small>@huypanha</div>
+                        </a>
+                        <a class="glass contact-item reveal" href="https://wa.me/panhahuy" target="_blank" rel="noopener noreferrer">
+                            <div class="contact-icon"><i class="fa-brands fa-whatsapp"></i></div>
+                            <div><small>WhatsApp</small>@panhahuy</div>
                         </a>
                         <a class="glass contact-item reveal" href="mailto:huypanha558@gmail.com">
                             <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
@@ -1553,6 +1723,7 @@
                     <a href="https://www.linkedin.com/in/huy-panha-2b13b3292" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
                     <a href="https://twitter.com/panhahuyit" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
                     <a href="https://t.me/huypanha" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="https://wa.me/panhahuy" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
                 </div>
                 <p>&copy; 2026 Huy Panha. Flutter developer, payment SDK author, and POS builder.</p>
             </div>
@@ -1561,6 +1732,8 @@
 
     <script>
         const GITHUB_USER = "huypanha";
+        const GITHUB_HEATMAP_URL = "https://github-contributions-api.jogruber.de/v4/" + GITHUB_USER + "?y=last";
+        const EXTRA_HEATMAP_SNAPSHOT = "data/contributions.json";
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const finePointer = window.matchMedia("(pointer: fine)").matches;
 
@@ -1724,6 +1897,158 @@
                     renderActivity(fallbackActivity);
                     status.textContent = "Showing the latest saved GitHub snapshot. Live sync will retry on refresh.";
                 }
+            }
+        }
+
+        function utcDateKey(date) {
+            return date.toISOString().slice(0, 10);
+        }
+
+        function parseUtcDate(key) {
+            const [year, month, day] = key.split("-").map(Number);
+            return new Date(Date.UTC(year, month - 1, day));
+        }
+
+        function addUtcDays(date, amount) {
+            const next = new Date(date.getTime());
+            next.setUTCDate(next.getUTCDate() + amount);
+            return next;
+        }
+
+        function formatHeatmapDate(key) {
+            return parseUtcDate(key).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+                timeZone: "UTC"
+            });
+        }
+
+        function contributionLevel(count) {
+            if (count <= 0) return 0;
+            if (count >= 10) return 4;
+            if (count >= 6) return 3;
+            if (count >= 3) return 2;
+            return 1;
+        }
+
+        async function fetchJson(url) {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Request failed for " + url);
+            return response.json();
+        }
+
+        async function loadGithubHeatmap() {
+            const data = await fetchJson(GITHUB_HEATMAP_URL);
+            const days = Array.isArray(data.contributions) ? data.contributions : [];
+            const counts = {};
+            days.forEach((day) => {
+                counts[day.date] = Number(day.count) || 0;
+            });
+            return counts;
+        }
+
+        async function loadExtraHeatmap() {
+            try {
+                const data = await fetchJson(EXTRA_HEATMAP_SNAPSHOT);
+                return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function buildHeatmapDays(githubCounts, extraCounts) {
+            const today = new Date();
+            const end = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+            const start = addUtcDays(end, -364);
+            start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+            const days = [];
+            for (let cursor = new Date(start.getTime()); cursor <= end || cursor.getUTCDay() !== 0; cursor = addUtcDays(cursor, 1)) {
+                const key = utcDateKey(cursor);
+                const future = cursor > end;
+                days.push({
+                    date: key,
+                    count: future ? 0 : ((githubCounts[key] || 0) + (Number(extraCounts[key]) || 0)),
+                    future
+                });
+                if (days.length > 400) break;
+            }
+            return days;
+        }
+
+        function renderHeatmap(days) {
+            const months = document.getElementById("contrib-months");
+            const grid = document.getElementById("contrib-grid");
+            const totalEl = document.getElementById("contrib-total");
+            const tooltip = document.getElementById("contrib-tooltip");
+            const weeks = [];
+            for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
+
+            months.style.gridTemplateColumns = "repeat(" + weeks.length + ", minmax(0, 1fr))";
+            grid.style.gridTemplateColumns = "repeat(" + weeks.length + ", minmax(0, 1fr))";
+
+            let lastMonth = "";
+            months.innerHTML = weeks.map((week, index) => {
+                const firstVisible = week.find((day) => !day.future) || week[0];
+                const monthStart = week.find((day) => !day.future && parseUtcDate(day.date).getUTCDate() === 1);
+                const marker = monthStart || (index === 0 ? firstVisible : null);
+                if (!marker) return "<span></span>";
+                const month = parseUtcDate(marker.date).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+                if (month === lastMonth) return "<span></span>";
+                lastMonth = month;
+                return "<span>" + month + "</span>";
+            }).join("");
+
+            grid.innerHTML = days.map((day) => {
+                if (day.future) return `<span class="contrib-cell is-empty" aria-hidden="true"></span>`;
+                const total = day.count;
+                const label = total + " contribution" + (total === 1 ? "" : "s") + " on " + formatHeatmapDate(day.date) + ".";
+                return `<button type="button" class="contrib-cell" data-level="${contributionLevel(total)}" data-date="${day.date}" data-total="${total}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"></button>`;
+            }).join("");
+
+            const combined = days.reduce((sum, day) => sum + day.count, 0);
+            totalEl.textContent = combined + " contribution" + (combined === 1 ? "" : "s") + " in the last year";
+            grid.setAttribute("aria-label", combined + " contributions in the last year.");
+
+            const showTooltip = (cell, event) => {
+                const total = Number(cell.dataset.total) || 0;
+                tooltip.hidden = false;
+                tooltip.innerHTML = "<strong>" + escapeHtml(total + " contribution" + (total === 1 ? "" : "s") + " on " + formatHeatmapDate(cell.dataset.date)) + "</strong>";
+                const chart = document.getElementById("contrib-chart").getBoundingClientRect();
+                const point = event && event.clientX ? event : cell.getBoundingClientRect();
+                const left = Math.min(Math.max(8, (point.clientX || point.left) - chart.left + 12), chart.width - 180);
+                const top = Math.max(8, (point.clientY || point.top) - chart.top - 52);
+                tooltip.style.left = left + "px";
+                tooltip.style.top = top + "px";
+            };
+
+            grid.querySelectorAll(".contrib-cell[data-date]").forEach((cell) => {
+                cell.addEventListener("mouseenter", (event) => showTooltip(cell, event));
+                cell.addEventListener("mousemove", (event) => showTooltip(cell, event));
+                cell.addEventListener("focus", (event) => showTooltip(cell, event));
+                cell.addEventListener("mouseleave", () => { tooltip.hidden = true; });
+                cell.addEventListener("blur", () => { tooltip.hidden = true; });
+            });
+
+            const scroll = document.querySelector(".contrib-scroll");
+            const hint = document.getElementById("contrib-scroll-hint");
+            hint.style.display = scroll.scrollWidth > scroll.clientWidth + 4 ? "block" : "none";
+        }
+
+        async function syncHeatmap() {
+            const totalEl = document.getElementById("contrib-total");
+            try {
+                const [githubResult, extraCounts] = await Promise.all([
+                    loadGithubHeatmap().catch(() => ({})),
+                    loadExtraHeatmap()
+                ]);
+                const githubCounts = githubResult && typeof githubResult === "object" ? githubResult : {};
+                if (!Object.keys(githubCounts).length && !Object.keys(extraCounts).length) {
+                    throw new Error("Heatmap sources unavailable");
+                }
+                renderHeatmap(buildHeatmapDays(githubCounts, extraCounts));
+            } catch (error) {
+                totalEl.textContent = "Contribution heatmap is unavailable right now.";
             }
         }
 
@@ -1970,6 +2295,13 @@
         initTilt();
         initMagnetic();
         syncGitHub();
+        syncHeatmap();
+        window.addEventListener("resize", () => {
+            const scroll = document.querySelector(".contrib-scroll");
+            const hint = document.getElementById("contrib-scroll-hint");
+            if (!scroll || !hint) return;
+            hint.style.display = scroll.scrollWidth > scroll.clientWidth + 4 ? "block" : "none";
+        });
     </script>
 </body>
 </html>
